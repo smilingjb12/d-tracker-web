@@ -1,6 +1,11 @@
 import { ThemeProvider } from "@/components/theme-provider";
 import { clientEnv } from "@/env";
-import { ClerkLoaded, ClerkLoading, ClerkProvider, useAuth } from "@clerk/clerk-react";
+import {
+  ClerkLoaded,
+  ClerkLoading,
+  ClerkProvider,
+  useAuth,
+} from "@clerk/clerk-react";
 import { dark } from "@clerk/themes";
 import { ConvexReactClient } from "convex/react";
 import { ConvexProviderWithClerk } from "convex/react-clerk";
@@ -19,9 +24,7 @@ const ThemedClerkProvider = ({ children }: { children: React.ReactNode }) => {
           <LoadingIndicator />
         </div>
       </ClerkLoading>
-      <ClerkLoaded>
-        {children}
-      </ClerkLoaded>
+      <ClerkLoaded>{children}</ClerkLoaded>
     </ClerkProvider>
   );
 };
@@ -30,8 +33,8 @@ export const Providers = ({ children }: { children: React.ReactNode }) => {
   return (
     <ThemeProvider
       attribute="class"
-      defaultTheme="system"
-      enableSystem
+      forcedTheme="dark"
+      enableSystem={false}
       disableTransitionOnChange
     >
       <ThemedClerkProvider>

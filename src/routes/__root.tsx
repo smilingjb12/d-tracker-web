@@ -6,7 +6,7 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 import { Providers } from "../providers";
-import { Header } from "../components/header";
+
 import { ScrollToTop } from "../components/scroll-to-top";
 import { Toaster } from "../components/ui/toaster";
 import { Constants } from "../constants";
@@ -21,16 +21,19 @@ export const Route = createRootRoute({
       { name: "description", content: Constants.APP_DESCRIPTION_META },
     ],
     links: [
-      // Google Fonts - DM Sans & Fraunces
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
       {
-        rel: "preconnect",
-        href: "https://fonts.gstatic.com",
+        rel: "preload",
+        as: "font",
+        type: "font/woff2",
+        href: "/fonts/manrope.woff2",
         crossOrigin: "anonymous",
       },
       {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&display=swap",
+        rel: "preload",
+        as: "font",
+        type: "font/woff2",
+        href: "/fonts/barlow-condensed.woff2",
+        crossOrigin: "anonymous",
       },
     ],
   }),
@@ -42,10 +45,8 @@ function RootComponent() {
     <RootDocument>
       <Providers>
         <ScrollToTop />
-        <Header />
-        <div className="min-h-screen w-full pt-16">
-          <Outlet />
-        </div>
+
+        <Outlet />
         <Toaster />
       </Providers>
     </RootDocument>

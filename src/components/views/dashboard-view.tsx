@@ -1,43 +1,51 @@
-import { motion } from "framer-motion";
-import { Stats } from "../stats";
+import { ChevronRight, MapPin } from "lucide-react";
+import { DailyStepsChart, type Day } from "../daily-steps-chart";
+import { StepDial } from "../step-dial";
+import { ReportStatus, placeName, type Report, type Places } from "../stats";
 
-const container = {
-  hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.15,
-      delayChildren: 0.1,
-    },
-  },
+type Props = {
+  latest: Report;
+  now: number;
+  week?: Day[];
+  locations: Places;
+  onLocation: () => void;
 };
 
-const item = {
-  hidden: { opacity: 0, y: 30 },
-  show: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.5,
-      ease: [0.22, 1, 0.36, 1] as const,
-    },
-  },
-};
-
-export default function DashboardView() {
+export default function DashboardView({
+  latest,
+  now,
+  week,
+  locations,
+  onLocation,
+}: Props) {
+  const date = new Date(latest._creationTime);
   return (
-    <motion.div
-      variants={container}
-      initial="hidden"
-      animate="show"
-      className="space-y-6"
-    >
-      {/* Stats card with organic styling */}
-      <motion.div variants={item}>
-        <div className="bg-card/80 backdrop-blur-sm rounded-3xl border border-border/50 shadow-soft p-6 md:p-8 hover:shadow-soft-lg transition-all duration-500">
-          <Stats />
+    <div className="orbit-dashboard">
+      <section>
+        <div className="orbit-row">
+          <h1>Daily activity</h1>
+          <time dateTime={date.toISOString()}>
+            {date.toLocaleDateString("en-GB", {
+              weekday: "short",
+              day: "numeric",
+              month: "short",
+            })}
+          </time>
         </div>
-      </motion.div>
-    </motion.div>
+        <StepDial steps={latest.steps} />
+        <ReportStatus record={latest} now={now} />
+      </section>
+      <div className="orbit-summary">
+        {week?.length ? <DailyStepsChart data={week} /> : null}
+        <button className="orbit-place" onClick={onLocation}>
+          <MapPin size={22} />
+          <span>
+            <small>Last location</small>
+            <b>{placeName(latest, locations)}</b>
+          </span>
+          <ChevronRight size={19} />
+        </button>
+      </div>
+    </div>
   );
 }

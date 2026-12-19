@@ -38,13 +38,13 @@ export const AvatarDropdown = ({ fullName, email, imageUrl }: Props) => {
     <>
       <DropdownMenu modal={false}>
         <DropdownMenuTrigger asChild>
-          <button className="focus:outline-none">
+          <button aria-label="Account menu">
             <ProfileImage />
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent
           align="end"
-          className="min-w-[280px] p-0 rounded-2xl border-border/50 shadow-soft-lg bg-card/95 backdrop-blur-xl"
+          className="min-w-[280px] p-0 rounded-2xl border-border/50 shadow-lg bg-card/95 backdrop-blur-xl"
         >
           {/* User info section */}
           <div className="flex items-center gap-4 p-5 border-b border-border/50">

@@ -1,181 +1,181 @@
-import { Button } from "@/components/ui/button";
 import { SignInButton } from "@clerk/clerk-react";
-import { useConvexAuth, useQuery } from "convex/react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Home, MapPin, ScrollText } from "lucide-react";
-import { useState } from "react";
+import { useConvexAuth, usePaginatedQuery, useQuery } from "convex/react";
+import {
+  ChevronRight,
+  History,
+  House,
+  MapPin,
+  MessageCircle,
+  X,
+} from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { api } from "../../convex/_generated/api";
+import type { Id } from "../../convex/_generated/dataModel";
+import { Header } from "./header";
+import LoadingIndicator from "./loading-indicator";
 import DashboardView from "./views/dashboard-view";
-import LogsView from "./views/logs-view";
 import MapView from "./views/map-view";
+import LogsView from "./views/logs-view";
+import { StepDial } from "./step-dial";
 
-const navItems = [
-  { id: "dashboard", label: "Home", icon: Home },
-  { id: "map", label: "Location", icon: MapPin },
-  { id: "logs", label: "History", icon: ScrollText },
-];
+const tabs = [
+  { label: "Home", icon: House },
+  { label: "Location", icon: MapPin },
+  { label: "History", icon: History },
+] as const;
+type Page = (typeof tabs)[number]["label"];
+const pageSize = 20;
 
 export function HomePage() {
-  const [activePage, setActivePage] = useState("dashboard");
-  const roles = useQuery(api.users.getRoles);
   const { isAuthenticated, isLoading } = useConvexAuth();
-
-  if (isLoading) {
-    return null;
-  }
-
-  if (!isAuthenticated) {
-    return (
-      <div className="flex justify-center items-center min-h-screen organic-bg">
-        {/* Decorative background blobs */}
-        <div className="fixed inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute -top-40 -right-40 w-96 h-96 bg-primary/10 rounded-full blur-3xl animate-breathe" />
-          <div
-            className="absolute -bottom-40 -left-40 w-96 h-96 bg-warm/10 rounded-full blur-3xl animate-breathe"
-            style={{ animationDelay: "2s" }}
-          />
-        </div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 30, scale: 0.95 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="relative z-10 text-center px-6"
-        >
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2, duration: 0.5 }}
-            className="mb-8"
-          >
-            {/* Welcoming illustration */}
-            <div className="w-24 h-24 mx-auto mb-6 rounded-full bg-gradient-to-br from-primary/20 to-warm/20 flex items-center justify-center shadow-soft-lg">
-              <div className="w-16 h-16 rounded-full bg-gradient-to-br from-primary to-primary/80 flex items-center justify-center">
-                <svg
-                  viewBox="0 0 24 24"
-                  className="w-8 h-8 text-primary-foreground"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-                  <circle cx="12" cy="10" r="3" />
-                </svg>
-              </div>
-            </div>
-            <h1 className="font-display text-3xl md:text-4xl font-medium text-foreground mb-3">
-              Welcome back
-            </h1>
-            <p className="text-muted-foreground text-lg max-w-sm mx-auto">
-              Sign in to stay connected with the ones you care about
-            </p>
-          </motion.div>
-
-          <SignInButton mode="modal">
-            <Button
-              size="lg"
-              className="rounded-full px-10 py-7 text-lg shadow-soft-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
-            >
-              Sign In to Continue
-            </Button>
-          </SignInButton>
-        </motion.div>
-      </div>
-    );
-  }
-
-  if (!roles?.includes("reader")) {
-    return null;
-  }
+  const roles = useQuery(api.users.getRoles, isAuthenticated ? {} : "skip");
+  if (isLoading || (isAuthenticated && !roles))
+    return <LoadingIndicator className="min-h-dvh" />;
+  if (roles?.includes("reader") && isAuthenticated) return <Tracker />;
 
   return (
-    <div className="min-h-screen flex flex-col organic-bg">
-      {/* Decorative background elements */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-20 right-10 w-64 h-64 bg-primary/5 rounded-full blur-3xl" />
-        <div className="absolute bottom-40 left-10 w-80 h-80 bg-warm/5 rounded-full blur-3xl" />
-      </div>
-
-      {/* Main content area */}
-      <main className="flex-1 overflow-y-auto px-4 md:px-6 py-6 pb-28 relative z-10">
-        <div className="max-w-4xl mx-auto">
-          <AnimatePresence mode="wait">
-            {activePage === "dashboard" && (
-              <motion.div
-                key="dashboard"
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: 20 }}
-                transition={{ duration: 0.3, ease: "easeInOut" }}
-              >
-                <DashboardView />
-              </motion.div>
-            )}
-            {activePage === "map" && (
-              <motion.div
-                key="map"
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: 20 }}
-                transition={{ duration: 0.3, ease: "easeInOut" }}
-              >
-                <MapView />
-              </motion.div>
-            )}
-            {activePage === "logs" && (
-              <motion.div
-                key="logs"
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: 20 }}
-                transition={{ duration: 0.3, ease: "easeInOut" }}
-              >
-                <LogsView />
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
+    <div className="orbit">
+      <Header />
+      <main className="orbit-welcome">
+        <StepDial welcome />
+        {isAuthenticated ? (
+          <>
+            <h1>Reader access required</h1>
+            <p>This account does not have permission to view activity.</p>
+          </>
+        ) : (
+          <>
+            <h1>Welcome back</h1>
+            <p>Sign in to stay connected with the ones you care about.</p>
+            <SignInButton mode="modal">
+              <button className="orbit-action">Sign in to continue</button>
+            </SignInButton>
+          </>
+        )}
       </main>
+    </div>
+  );
+}
 
-      {/* Bottom navigation - pill-shaped organic design */}
-      <nav className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50">
-        <div className="flex items-center gap-2 px-3 py-3 bg-card/90 backdrop-blur-xl rounded-full shadow-soft-lg border border-border/50">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = activePage === item.id;
+function Tracker() {
+  const [page, setPage] = useState<Page>("Home");
+  const [selected, setSelected] = useState<Id<"records">>();
+  const [now, setNow] = useState(Date.now);
+  const contact = useRef<HTMLDialogElement>(null);
+  const { results, status, loadMore } = usePaginatedQuery(
+    api.records.getRecordsPage,
+    {},
+    { initialNumItems: pageSize },
+  );
+  const locations = useQuery(api.knownLocations.getKnownLocations);
+  // The interval calculation in getStats needs two timestamps.
+  const stats = useQuery(
+    api.records.getStats,
+    results.length >= 2 ? {} : "skip",
+  );
+  const person = stats?.landlord;
+  const showContact = person ? () => contact.current?.showModal() : undefined;
 
-            return (
-              <button
-                key={item.id}
-                onClick={() => {
-                  setActivePage(item.id);
-                  window.scrollTo({ top: 0 });
-                }}
-                className={`
-                  relative flex items-center gap-2 px-5 py-3 rounded-full transition-all duration-300
-                  ${
-                    isActive
-                      ? "bg-primary text-primary-foreground shadow-soft"
-                      : "text-muted-foreground hover:text-foreground hover:bg-accent/50"
-                  }
-                `}
-              >
-                <Icon size={20} strokeWidth={isActive ? 2.5 : 2} />
-                <span
-                  className={`
-                    text-sm font-medium overflow-hidden transition-all duration-300
-                    ${isActive ? "max-w-24 opacity-100" : "max-w-0 opacity-0"}
-                  `}
-                >
-                  {item.label}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 30000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  function navigate(next: Page, id?: Id<"records">) {
+    setSelected(id);
+    setPage(next);
+    window.scrollTo(0, 0);
+  }
+  const openMap = (id?: Id<"records">) => navigate("Location", id);
+  const index = Math.max(
+    0,
+    results.findIndex((r) => r._id === selected),
+  );
+  const latest = results[0];
+  return (
+    <div className="orbit">
+      <Header onContact={showContact} />
+      <nav className="orbit-nav" aria-label="Tracker">
+        {tabs.map(({ label, icon: Icon }) => (
+          <button
+            key={label}
+            aria-current={page === label ? "page" : undefined}
+            onClick={() => navigate(label)}
+          >
+            <Icon size={21} strokeWidth={page === label ? 2.5 : 1.9} />
+            {label}
+          </button>
+        ))}
       </nav>
+      <main className="orbit-main">
+        {status === "LoadingFirstPage" ? (
+          <LoadingIndicator />
+        ) : !latest ? (
+          <p className="orbit-empty">No activity recorded yet.</p>
+        ) : page === "Home" ? (
+          <DashboardView
+            latest={latest}
+            now={now}
+            locations={locations}
+            week={stats?.dailyStepsData}
+            onLocation={() => openMap()}
+          />
+        ) : page === "History" ? (
+          <LogsView
+            records={results}
+            locations={locations}
+            onLocation={openMap}
+            loading={status === "LoadingMore"}
+            onMore={
+              status === "CanLoadMore" ? () => loadMore(pageSize) : undefined
+            }
+          />
+        ) : (
+          <MapView
+            records={results}
+            index={index}
+            locations={locations}
+            onSelect={openMap}
+            onHistory={() => navigate("History")}
+          />
+        )}
+        {stats && (
+          <footer className="orbit-footer">
+            <span>
+              Updates every{" "}
+              {Math.max(1, Math.round(stats.updateIntervalInMinutes))} min
+            </span>
+            {person && (
+              <button onClick={showContact}>
+                Emergency contact <ChevronRight size={14} />
+              </button>
+            )}
+          </footer>
+        )}
+      </main>
+      {person && (
+        <dialog
+          ref={contact}
+          aria-labelledby="contact-title"
+          className="orbit-dialog"
+        >
+          <div className="orbit-row">
+            <h2 id="contact-title">Emergency contact</h2>
+            <button aria-label="Close" onClick={() => contact.current?.close()}>
+              <X />
+            </button>
+          </div>
+          <p>{person.name}</p>
+          <a
+            href={`https://wa.me/${person.phone.replace(/\D/g, "")}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <MessageCircle size={18} />
+            {person.phone}
+          </a>
+        </dialog>
+      )}
     </div>
   );
 }

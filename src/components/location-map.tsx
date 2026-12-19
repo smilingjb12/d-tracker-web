@@ -1,159 +1,82 @@
-import React, { useEffect, useRef } from "react";
-import { useQuery } from "convex/react";
-import { api } from "../../convex/_generated/api";
+import { useEffect, useRef } from "react";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
+import type { Report } from "./stats";
 
-type LatLngTuple = [number, number];
+const pin = L.divIcon({
+  className: "orbit-pin",
+  iconSize: [40, 40],
+  iconAnchor: [20, 40],
+  html: '<svg viewBox="0 0 40 40"><path fill="#c5f776" stroke="#fff" stroke-width="2" d="M20 39C15 34 3 24 3 18a17 17 0 1 1 34 0c0 6-12 16-17 21Z"/><circle cx="20" cy="18" r="6" fill="#12141d"/></svg>',
+});
 
-// Create organic-styled marker with sage green color scheme
-const createCustomIcon = (opacity: number, isLatest: boolean = false) => {
-  const color = isLatest ? "#5b8a72" : "#5b8a72"; // Sage green
-  const size = isLatest ? 32 : 25;
-  const innerSize = isLatest ? 12 : 8;
-
-  return new L.Icon({
-    iconUrl:
-      "data:image/svg+xml;charset=UTF-8," +
-      encodeURIComponent(`
-      <svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size * 1.5}" viewBox="0 0 ${size} ${size * 1.5}">
-        <defs>
-          <filter id="shadow" x="-50%" y="-50%" width="200%" height="200%">
-            <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="${color}" flood-opacity="0.3"/>
-          </filter>
-        </defs>
-        <path
-          fill="${color}"
-          fill-opacity="${opacity}"
-          filter="url(#shadow)"
-          d="M${size / 2} 0C${size * 0.22} 0 0 ${size * 0.22} 0 ${size / 2}C0 ${size * 0.875} ${size / 2} ${size * 1.5} ${size / 2} ${size * 1.5}S${size} ${size * 0.875} ${size} ${size / 2}C${size} ${size * 0.22} ${size * 0.78} 0 ${size / 2} 0z"
-        />
-        <circle
-          cx="${size / 2}"
-          cy="${size / 2}"
-          r="${innerSize / 2}"
-          fill="white"
-          fill-opacity="${opacity * 0.9}"
-        />
-        ${
-          isLatest
-            ? `
-          <circle
-            cx="${size / 2}"
-            cy="${size / 2}"
-            r="${size / 2 - 2}"
-            fill="none"
-            stroke="white"
-            stroke-width="2"
-            stroke-opacity="0.5"
-          />
-        `
-            : ""
-        }
-      </svg>
-    `),
-    iconSize: [size, size * 1.5],
-    iconAnchor: [size / 2, size * 1.5],
-    popupAnchor: [1, -size],
-  });
+type Props = {
+  records: Report[];
+  index: number;
+  onSelect: (id: Report["_id"]) => void;
 };
-
-const icons = [
-  createCustomIcon(1, true), // Latest - full opacity, larger
-  createCustomIcon(0.7),
-  createCustomIcon(0.5),
-  createCustomIcon(0.35),
-  createCustomIcon(0.2),
-];
-
-export default function LocationMap() {
-  const lastKnownLocations = useQuery(api.users.getLastKnownLocations);
-  const points: LatLngTuple[] | undefined = lastKnownLocations?.map((loc) => [
-    loc.lat!,
-    loc.lng!,
-  ]);
-
-  const mapContainerRef = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<L.Map | null>(null);
+export default function LocationMap({ records, index, onSelect }: Props) {
+  const container = useRef<HTMLDivElement>(null);
+  const map = useRef<L.Map | null>(null);
+  const select = useRef(onSelect);
+  useEffect(() => {
+    select.current = onSelect;
+  }, [onSelect]);
 
   useEffect(() => {
-    if (!mapContainerRef.current || !points || points.length === 0) return;
-
-    if (mapRef.current) {
-      return;
-    }
-
-    const map = L.map(mapContainerRef.current, {
-      zoomControl: false,
-    }).setView(points[0], 17);
-
-    mapRef.current = map;
-
-    // Add zoom control to bottom right for better mobile UX
-    L.control.zoom({ position: "bottomright" }).addTo(map);
-
-    // Use a warm, muted tile style
+    const el = container.current!;
+    const instance = L.map(el, { zoomControl: false });
+    map.current = instance;
+    L.control.zoom({ position: "bottomright" }).addTo(instance);
     L.tileLayer(
-      "https://tiles.stadiamaps.com/tiles/alidade_smooth/{z}/{x}/{y}{r}.png",
+      "https://tiles.stadiamaps.com/tiles/alidade_smooth_dark/{z}/{x}/{y}{r}.png",
       {
-        attribution: "",
+        attribution:
+          '&copy; <a href="https://stadiamaps.com/">Stadia Maps</a> &copy; <a href="https://openmaptiles.org/">OpenMapTiles</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
         maxZoom: 20,
-      }
-    ).addTo(map);
-
-    // Add markers with decreasing opacity for history
-    points.forEach((point, i) => {
-      const marker = L.marker(point, {
-        icon: icons[Math.min(i, icons.length - 1)],
-      }).addTo(map);
-
-      // Add popup for the latest marker
-      if (i === 0) {
-        marker.bindPopup(
-          `<div style="font-family: 'DM Sans', sans-serif; padding: 4px;">
-            <strong style="color: #5b8a72;">Current Location</strong>
-          </div>`,
-          {
-            closeButton: false,
-            className: "organic-popup",
-          }
-        );
-      }
-    });
-
-    // Draw a subtle path connecting the points
-    if (points.length > 1) {
-      L.polyline(points, {
-        color: "#5b8a72",
-        weight: 2,
-        opacity: 0.3,
-        dashArray: "8, 8",
-        lineCap: "round",
-        lineJoin: "round",
-      }).addTo(map);
-    }
-
+      },
+    ).addTo(instance);
+    const observer = new ResizeObserver(() => instance.invalidateSize());
+    observer.observe(el);
     return () => {
-      if (mapRef.current) {
-        mapRef.current.remove();
-        mapRef.current = null;
-      }
+      observer.disconnect();
+      instance.remove();
+      map.current = null;
     };
-  }, [points]);
+  }, []);
 
-  if (!points || points.length === 0) {
-    return (
-      <div className="h-[400px] rounded-2xl bg-muted/30 flex items-center justify-center text-muted-foreground">
-        Loading map...
-      </div>
-    );
-  }
-
-  return (
-    <div
-      ref={mapContainerRef}
-      className="h-[400px] w-full rounded-2xl"
-      style={{ background: "hsl(var(--muted))" }}
-    />
-  );
+  useEffect(() => {
+    const instance = map.current!;
+    const layer = L.layerGroup().addTo(instance);
+    const point = (r: Report): L.LatLngTuple => [r.latitude, r.longitude];
+    const recent = records.slice(index, index + 5);
+    instance.setView(point(records[index]), instance.getZoom() ?? 17);
+    L.polyline(recent.map(point), {
+      color: "#c5f776",
+      weight: 3,
+      dashArray: "5 6",
+    }).addTo(layer);
+    recent
+      .slice(1)
+      .reverse()
+      .forEach((r) => {
+        L.circleMarker(point(r), {
+          radius: 6,
+          color: "#fff",
+          weight: 2,
+          fillColor: "#c5f776",
+          fillOpacity: 1,
+        })
+          .on("click", () => select.current(r._id))
+          .addTo(layer);
+      });
+    L.marker(point(records[index]), {
+      icon: pin,
+      title: index ? "Earlier location" : "Last location",
+    }).addTo(layer);
+    return () => {
+      layer.remove();
+    };
+  }, [records, index]);
+  return <div className="orbit-map-frame" ref={container} />;
 }

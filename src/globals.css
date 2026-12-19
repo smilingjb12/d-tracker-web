@@ -1,4 +1,4 @@
-@import 'tailwindcss';
+@import "tailwindcss";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -46,361 +46,518 @@
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
   --radius-sm: calc(var(--radius) - 4px);
-
-  /* Custom font families - using Google Fonts */
-  --font-display: 'Fraunces', Georgia, serif;
-  --font-body: 'DM Sans', system-ui, sans-serif;
-  --font-numeric: 'Source Serif 4', Georgia, serif;
+  --font-body: Manrope, system-ui, sans-serif;
+  --font-display: "Barlow Condensed", sans-serif;
+  --shadow-soft: 0 4px 14px #0002;
+  --shadow-soft-lg: 0 8px 26px #0003;
 }
 
-@utility container {
-  margin-inline: auto;
-  @media (width >= --theme(--breakpoint-sm)) {
-    max-width: none;
-  }
-  @media (width >= 640px) {
-    max-width: 640px;
-  }
-  @media (width >= 768px) {
-    max-width: 768px;
-  }
-  @media (width >= 1024px) {
-    max-width: 1024px;
-  }
-  @media (width >= 1280px) {
-    max-width: 1280px;
-  }
-  @media (width >= 1400px) {
-    max-width: 1400px;
-  }
+@font-face {
+  font-family: Manrope;
+  src: url("/fonts/manrope.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
 }
-
-/*
-  The default border color has changed to `currentColor` in Tailwind CSS v4,
-  so we've added these compatibility styles to make sure everything still
-  looks the same as it did with Tailwind CSS v3.
-
-  If we ever want to remove these styles, we need to add an explicit border
-  color utility to any element that depends on these defaults.
-*/
-@layer base {
-  *,
-  ::after,
-  ::before,
-  ::backdrop,
-  ::file-selector-button {
-    border-color: var(--color-gray-200, currentColor);
-  }
-}
-
-@utility text-balance {
-  text-wrap: balance;
-}
-
-@layer base {
-  body {
-    font-family: var(--font-body);
-  }
-}
-
-@utility font-display {
-  font-family: var(--font-display);
-}
-
-@utility font-body {
-  font-family: var(--font-body);
-}
-
-@utility font-numeric {
-  font-family: var(--font-numeric);
-  font-optical-sizing: auto;
+@font-face {
+  font-family: "Barlow Condensed";
+  src: url("/fonts/barlow-condensed.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
 }
 
 @layer base {
   :root {
-    /* Gentle Guardian - Soft Organic Light Theme */
-    /* Warm, earthy, calming palette for family tracking */
-
-    --background: 40 33% 97%; /* Warm cream */
-    --foreground: 25 25% 20%; /* Deep warm brown */
-
-    --card: 40 40% 99%; /* Soft white with warmth */
-    --card-foreground: 25 25% 20%;
-
-    --popover: 40 40% 99%;
-    --popover-foreground: 25 25% 20%;
-
-    --primary: 152 35% 45%; /* Sage green - calming, natural */
-    --primary-foreground: 40 40% 99%;
-
-    --secondary: 30 30% 92%; /* Warm sand */
-    --secondary-foreground: 25 20% 35%;
-
-    --muted: 35 25% 93%; /* Soft beige */
-    --muted-foreground: 25 15% 50%;
-
-    --accent: 24 60% 92%; /* Soft peach/terracotta tint */
-    --accent-foreground: 20 50% 35%;
-
-    --destructive: 0 60% 60%; /* Soft coral red */
-    --destructive-foreground: 40 40% 99%;
-
-    --success: 152 40% 40%; /* Deeper sage for success */
-    --success-foreground: 40 40% 99%;
-
-    --warm: 24 70% 55%; /* Warm terracotta accent */
-    --warm-foreground: 40 40% 99%;
-
-    --border: 35 25% 88%;
-    --input: 35 25% 88%;
-    --ring: 152 35% 45%;
-
-    --radius: 1rem; /* More rounded for organic feel */
-
-    /* Nature-inspired chart colors */
-    --chart-1: 152 35% 45%; /* Sage */
-    --chart-2: 24 55% 55%; /* Terracotta */
-    --chart-3: 180 25% 50%; /* Soft teal */
-    --chart-4: 40 50% 60%; /* Golden sand */
-    --chart-5: 340 30% 60%; /* Dusty rose */
+    color-scheme: dark;
+    --background: 229 23% 9%;
+    --foreground: 233 100% 98%;
+    --card: 231 19% 17%;
+    --card-foreground: var(--foreground);
+    --popover: var(--card);
+    --popover-foreground: var(--foreground);
+    --primary: 83 89% 72%;
+    --primary-foreground: var(--background);
+    --secondary: var(--card);
+    --secondary-foreground: var(--foreground);
+    --muted: var(--card);
+    --muted-foreground: 231 21% 74%;
+    --accent: 230 17% 23%;
+    --accent-foreground: var(--foreground);
+    --border: 228 17% 23%;
+    --input: var(--border);
+    --ring: var(--primary);
+    --success: var(--primary);
+    --success-foreground: var(--background);
+    --warm: 37 96% 68%;
+    --warm-foreground: var(--background);
+    --destructive: 0 74% 58%;
+    --destructive-foreground: 0 0% 100%;
+    --radius: 14px;
+    --lime: #c5f776;
   }
-
-  .dark {
-    /* Gentle Guardian - Soft Organic Dark Theme */
-    /* Cozy evening warmth */
-
-    --background: 25 20% 10%; /* Deep warm brown */
-    --foreground: 35 30% 90%; /* Warm cream text */
-
-    --card: 25 18% 14%; /* Slightly lighter warm dark */
-    --card-foreground: 35 30% 90%;
-
-    --popover: 25 18% 14%;
-    --popover-foreground: 35 30% 90%;
-
-    --primary: 152 40% 55%; /* Brighter sage for dark mode */
-    --primary-foreground: 25 20% 10%;
-
-    --secondary: 25 15% 20%; /* Warm dark secondary */
-    --secondary-foreground: 35 25% 85%;
-
-    --muted: 25 15% 18%;
-    --muted-foreground: 35 15% 55%;
-
-    --accent: 24 40% 25%; /* Dark terracotta */
-    --accent-foreground: 30 50% 90%;
-
-    --destructive: 0 50% 50%;
-    --destructive-foreground: 35 30% 95%;
-
-    --success: 152 45% 50%;
-    --success-foreground: 25 20% 10%;
-
-    --warm: 24 60% 50%;
-    --warm-foreground: 25 20% 10%;
-
-    --border: 25 15% 22%;
-    --input: 25 15% 22%;
-    --ring: 152 40% 55%;
-
-    /* Dark mode chart colors */
-    --chart-1: 152 40% 55%;
-    --chart-2: 24 50% 60%;
-    --chart-3: 180 30% 55%;
-    --chart-4: 40 45% 65%;
-    --chart-5: 340 35% 65%;
-  }
-}
-
-@layer base {
   * {
-    @apply border-border;
+    border-color: var(--color-border);
   }
   body {
-    @apply bg-background text-foreground antialiased;
+    background: #12141d;
+    color: #f7f8ff;
+    font-family: var(--font-body);
+  }
+  button:not(:disabled),
+  a {
+    cursor: pointer;
+  }
+  button:disabled {
+    opacity: 0.5;
+  }
+  :focus-visible {
+    outline: 2px solid var(--lime);
+    outline-offset: 3px;
   }
 }
 
-/* Organic background pattern */
-.organic-bg {
-  background-image:
-    radial-gradient(ellipse at 20% 80%, hsl(var(--primary) / 0.08) 0%, transparent 50%),
-    radial-gradient(ellipse at 80% 20%, hsl(var(--warm) / 0.06) 0%, transparent 50%),
-    radial-gradient(ellipse at 50% 50%, hsl(var(--accent) / 0.04) 0%, transparent 70%);
+.orbit {
+  --pad: 23px;
+  --sub: #afb4cb;
+  --surface: #242735;
+  --rule: #303446;
+  max-width: 1072px;
+  margin: auto;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
 }
-
-/* Subtle grain texture overlay */
-.grain-overlay::before {
-  content: '';
+.orbit :is(h1, h2, b) {
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+.orbit h1 {
+  font-size: 23px;
+}
+.orbit h2 {
+  font-size: 18px;
+}
+.orbit
+  :where(
+    button,
+    .orbit-logo,
+    .orbit-dialog a,
+    .orbit-status span,
+    .orbit-record button > span:last-of-type
+  ) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-weight: 700;
+}
+.orbit svg {
+  flex-shrink: 0;
+}
+.orbit :is(button:not(:disabled), a):hover {
+  filter: brightness(1.15);
+}
+.orbit-header,
+.orbit-row,
+.orbit-footer,
+.orbit-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.orbit-header {
+  height: 68px;
+  padding: 0 var(--pad);
+}
+.orbit-logo {
+  margin-right: auto;
+  letter-spacing: 0.015em;
+  text-transform: uppercase;
+  font: 700 24px var(--font-display);
+}
+.orbit-logo svg,
+.orbit-status svg,
+.orbit-footer button,
+.orbit-map button,
+.orbit-dialog a,
+.orbit-dial div svg {
+  color: var(--lime);
+}
+.orbit-contact,
+.orbit-dialog button {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--surface);
+}
+.orbit-nav {
+  display: flex;
   position: fixed;
-  top: 0;
-  left: 0;
+  inset: auto 0 0;
+  z-index: 1100;
+  padding: 6px 12px max(7px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--rule);
+  background: #12141d;
+}
+.orbit-nav button {
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  height: 56px;
+  color: var(--sub);
+  font-size: 12px;
+  border-radius: 12px;
+}
+.orbit-nav button:hover {
+  background: var(--surface);
+}
+.orbit-nav [aria-current],
+.orbit-nav [aria-current]:hover,
+.orbit-action {
+  background: var(--lime);
+  color: #12141d;
+}
+.orbit-main {
+  padding: 10px var(--pad) calc(82px + env(safe-area-inset-bottom));
+}
+.orbit-row > span,
+.orbit-row time,
+.orbit-map p,
+.orbit-empty {
+  color: var(--sub);
+  font-size: 13px;
+}
+.orbit-row time {
+  flex-shrink: 0;
+}
+.orbit-footer {
+  font-size: 12px;
+  color: var(--sub);
+  margin-top: 12px;
+  flex-wrap: wrap;
+  min-height: 44px;
+}
+.orbit-footer button,
+.orbit-map button {
+  min-height: 44px;
+}
+.orbit-dialog {
+  margin: auto;
+  padding: 24px;
+  width: min(90vw, 390px);
+  border-radius: 18px;
+  background: #191c28;
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+.orbit-dialog::backdrop {
+  background: #080812aa;
+}
+.orbit-dialog p {
+  margin: 22px 0 8px;
+  font-size: 22px;
+  font-weight: 800;
+}
+.orbit-dialog a {
+  justify-content: start;
+  padding-block: 10px;
+}
+.orbit-welcome {
+  min-height: calc(100dvh - 68px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--pad) 70px;
+  text-align: center;
+}
+.orbit-welcome h1,
+.orbit-history h1 {
+  font: 700 40px var(--font-display);
+  letter-spacing: 0;
+}
+.orbit-welcome p {
+  color: var(--sub);
+  max-width: 320px;
+  font-size: 16px;
+  margin-top: 8px;
+}
+.orbit-action {
+  padding: 14px 28px;
+  border-radius: 12px;
+  margin: 24px auto 0;
+}
+
+/* Activity */
+.orbit-dial {
+  width: 284px;
+  max-width: 100%;
+  margin: 4px auto;
+  position: relative;
+  text-align: center;
+}
+.orbit-dial > svg {
   width: 100%;
-  height: 100%;
-  pointer-events: none;
-  opacity: 0.03;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
-  z-index: 1000;
+}
+.orbit-dial div {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  padding-top: 16px;
+}
+.orbit-dial strong {
+  font: 700 70px/0.96 var(--font-display);
+  margin: 6px 0;
+}
+.orbit-dial span {
+  color: var(--sub);
+  font-size: 13px;
+}
+.orbit-dial b {
+  position: absolute;
+  inset: auto 0 4%;
+  margin: auto;
+  width: max-content;
+  background: #12141d;
+  color: var(--lime);
+  font-size: 20px;
+}
+.orbit-status {
+  font-size: 13px;
+  color: var(--sub);
+  margin: 8px 0 0;
+  padding: 14px 0;
+  border-block: 1px solid var(--rule);
+}
+.orbit .orbit-low,
+.orbit-low svg {
+  color: #ff9797;
+}
+.orbit-summary {
+  margin-top: 24px;
+}
+.orbit-chart {
+  display: flex;
+  position: relative;
+  height: 111px;
+  margin: 12px -8px 24px;
+}
+.orbit-chart svg {
+  position: absolute;
+  width: 100%;
+  height: calc(100% - 27px);
+}
+.orbit-chart button {
+  flex: 1;
+  flex-direction: column;
+  color: var(--sub);
+  font-size: 12px;
+  line-height: 17px;
+  gap: 10px;
+}
+.orbit-chart button span {
+  width: 100%;
+  position: relative;
+  flex: 1;
+}
+.orbit-chart i {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, 50%);
+  border-radius: 50%;
+  width: 11px;
+  height: 11px;
+  background: #12141d;
+  border: 2px solid var(--lime);
+}
+.orbit-chart button[aria-pressed="true"] {
+  color: var(--lime);
+  font-weight: 800;
+}
+.orbit-chart button:is(:hover, [aria-pressed="true"]) i {
+  width: 15px;
+  height: 15px;
+  background: var(--lime);
+}
+.orbit .orbit-place {
+  width: 100%;
+  justify-content: start;
+  text-align: left;
+  gap: 14px;
+  padding: 14px 16px;
+  background: var(--surface);
+  border-radius: 14px;
+}
+.orbit-place svg:first-child {
+  color: #b6afff;
+}
+.orbit-place svg:last-child {
+  margin-left: auto;
+}
+.orbit-place b,
+.orbit-record b {
+  font-size: 17px;
+}
+.orbit-place small,
+.orbit-record small {
+  display: block;
+  color: var(--sub);
+  margin-bottom: 3px;
+  font-size: 12px;
 }
 
-/* Soft blob shapes for decorative elements */
-.blob-shape {
-  border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+/* History and location */
+.orbit-history {
+  max-width: 730px;
+  margin: auto;
 }
-
-/* Smooth pill shapes */
-.pill-shape {
-  border-radius: 9999px;
+.orbit-history h1 {
+  text-transform: uppercase;
 }
-
-/* Glassmorphism card effect */
-.glass-card {
-  background: hsl(var(--card) / 0.8);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+.orbit-history h2 {
+  margin: 24px 0 12px;
 }
-
-/* Soft shadow system */
-.shadow-soft {
-  box-shadow:
-    0 2px 8px -2px hsl(var(--foreground) / 0.06),
-    0 4px 16px -4px hsl(var(--foreground) / 0.08);
+.orbit-record {
+  display: flex;
+  background: var(--surface);
+  margin-top: 6px;
+  border-radius: 12px;
 }
-
-.shadow-soft-lg {
-  box-shadow:
-    0 4px 12px -4px hsl(var(--foreground) / 0.08),
-    0 8px 24px -8px hsl(var(--foreground) / 0.12);
+.orbit-record button {
+  flex: 1;
+  text-align: left;
+  justify-content: start;
+  min-width: 0;
+  min-height: 72px;
+  padding: 12px 0 12px 12px;
+  gap: 12px;
 }
-
-/* Organic hover lift effect */
-.hover-lift {
-  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
-              box-shadow 0.3s ease;
+.orbit-record time {
+  font: 700 20px var(--font-display);
+  color: var(--lime);
 }
-
-.hover-lift:hover {
-  transform: translateY(-4px);
+.orbit-record button > span:last-of-type {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--sub);
 }
-
-/* Nature-inspired progress bar gradient */
-.progress-nature {
-  background: linear-gradient(
-    90deg,
-    hsl(152 35% 55%) 0%,
-    hsl(152 40% 50%) 50%,
-    hsl(140 45% 45%) 100%
-  );
+.orbit-record a {
+  width: 44px;
+  display: grid;
+  place-items: center;
+  color: var(--sub);
 }
-
-/* Warm progress bar for alerts/low values */
-.progress-warm {
-  background: linear-gradient(
-    90deg,
-    hsl(24 60% 55%) 0%,
-    hsl(30 55% 50%) 100%
-  );
+.orbit-record a:hover {
+  color: var(--lime);
 }
-
-/* Custom scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+.orbit-record small {
+  margin: 4px 0 0;
 }
-
-::-webkit-scrollbar-track {
-  background: hsl(var(--muted) / 0.5);
-  border-radius: 4px;
+.orbit-map-frame {
+  height: clamp(290px, 52vh, 520px);
+  border-radius: 16px;
+  background: var(--surface);
+  isolation: isolate;
+  z-index: 0;
 }
-
-::-webkit-scrollbar-thumb {
-  background: hsl(var(--muted-foreground) / 0.3);
-  border-radius: 4px;
+.orbit-map > div:last-child {
+  padding-top: 20px;
 }
-
-::-webkit-scrollbar-thumb:hover {
-  background: hsl(var(--muted-foreground) / 0.5);
+.orbit-map p {
+  margin: 8px 0;
 }
-
-/* Smooth page transitions */
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
+.orbit-map .orbit-status {
+  margin: 16px 0 6px;
+}
+.orbit-map .leaflet-bar a {
+  background: var(--surface);
+  color: #fff;
+  border-color: var(--rule);
+  width: 38px;
+  height: 38px;
+  line-height: 38px;
+}
+.orbit-map .leaflet-container .leaflet-control-attribution {
+  background: #12141ddd;
+  color: var(--sub);
+  font-size: 11px;
+}
+.orbit-map .leaflet-control-attribution a {
+  color: var(--lime);
+}
+@media (max-width: 365px) {
+  .orbit {
+    --pad: 15px;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+  .orbit-row > span,
+  .orbit-footer {
+    font-size: 11px;
+  }
+  .orbit-record button {
+    gap: 7px;
+  }
+  .orbit-record b {
+    font-size: 15px;
   }
 }
-
-@keyframes gentlePulse {
-  0%, 100% {
-    opacity: 1;
+@media (min-width: 800px) {
+  .orbit {
+    --pad: 32px;
+    position: relative;
   }
-  50% {
-    opacity: 0.7;
+  .orbit-header {
+    height: 80px;
+  }
+  .orbit-nav {
+    position: absolute;
+    inset: 18px auto auto 50%;
+    transform: translateX(-50%);
+    width: 360px;
+    gap: 8px;
+    padding: 0;
+    border: none;
+  }
+  .orbit-nav button {
+    height: 44px;
+    flex-direction: row;
+    gap: 8px;
+    font-size: 14px;
+  }
+  .orbit-main {
+    padding-block: 30px;
+  }
+  .orbit-dashboard,
+  .orbit-map {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 40px;
+  }
+  .orbit-dashboard {
+    padding-block: 26px;
+  }
+  .orbit-summary {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    margin: 0;
+  }
+  .orbit-dial {
+    width: 330px;
+  }
+  .orbit-chart {
+    height: 200px;
+  }
+  .orbit .orbit-place {
+    padding: 20px;
+  }
+  .orbit-footer {
+    border-top: 1px solid var(--rule);
+    margin-top: 36px;
+    padding: 14px 0;
+    font-size: 14px;
   }
 }
-
-@keyframes breathe {
-  0%, 100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.02);
-  }
-}
-
-.animate-fade-in-up {
-  animation: fadeInUp 0.5s ease-out forwards;
-}
-
-.animate-gentle-pulse {
-  animation: gentlePulse 3s ease-in-out infinite;
-}
-
-.animate-breathe {
-  animation: breathe 4s ease-in-out infinite;
-}
-
-/* Stagger animation delays */
-.stagger-1 { animation-delay: 0.1s; }
-.stagger-2 { animation-delay: 0.2s; }
-.stagger-3 { animation-delay: 0.3s; }
-.stagger-4 { animation-delay: 0.4s; }
-.stagger-5 { animation-delay: 0.5s; }
-
-/* Typography refinements */
-h1, h2, h3, h4, h5, h6, .heading, .font-display {
-  font-family: 'Fraunces', Georgia, serif;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-}
-
-/* Selection color */
-::selection {
-  background: hsl(var(--primary) / 0.2);
-  color: hsl(var(--foreground));
-}
-
-/* Focus visible styling */
-:focus-visible {
-  outline: 2px solid hsl(var(--primary) / 0.5);
-  outline-offset: 2px;
-  border-radius: 4px;
-}
-
-/* Leaflet map overrides for organic theme */
-.leaflet-container {
-  border-radius: 1rem;
-  font-family: var(--font-body);
-}
-
-.leaflet-popup-content-wrapper {
-  border-radius: 0.75rem;
-  font-family: var(--font-body);
-}
-
-.leaflet-popup-tip-container {
-}
