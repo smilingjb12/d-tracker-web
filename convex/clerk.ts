@@ -13,7 +13,7 @@ export const webhook = internalAction({
   },
   handler: async (ctx, args) => {
     const wh = new Webhook(convexEnv.CLERK_WEBHOOK_SECRET);
-    const payload = wh.verify(args.payload, args.headers) as WebhookEvent;
-    return payload;
+    wh.verify(args.payload, args.headers);
+    return JSON.parse(args.payload) as WebhookEvent;
   },
 });

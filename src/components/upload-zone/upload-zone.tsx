@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import type { Accept, FileWithPath } from "react-dropzone";
+import type { Accept } from "react-dropzone";
 import { useDropzone } from "react-dropzone";
 import { twMerge } from "tailwind-merge";
 import { UploadFileResponse } from "./upload-files";
@@ -69,7 +69,7 @@ export function UploadZone(props: {
   });
 
   const onDrop = useCallback(
-    (acceptedFiles: FileWithPath[]) => {
+    (acceptedFiles: File[]) => {
       if (props.maxFileSizeInBytes) {
         const oversizedFiles = acceptedFiles.filter(
           (f) => f.size > props.maxFileSizeInBytes!
