@@ -160,7 +160,6 @@
 }
 .orbit-header,
 .orbit-row,
-.orbit-footer,
 .orbit-status {
   display: flex;
   align-items: center;
@@ -179,7 +178,6 @@
 }
 .orbit-logo svg,
 .orbit-status svg,
-.orbit-footer button,
 .orbit-map button,
 .orbit-dialog a,
 .orbit-dial div svg {
@@ -210,14 +208,15 @@
   font-size: 12px;
   border-radius: 12px;
 }
-.orbit-nav button:hover {
+.orbit-nav button:not([aria-current]):hover {
   background: var(--surface);
 }
-.orbit-nav [aria-current],
-.orbit-nav [aria-current]:hover,
-.orbit-action {
-  background: var(--lime);
-  color: #12141d;
+.orbit-nav [aria-current] {
+  color: var(--color-foreground);
+  font-weight: 800;
+}
+.orbit-nav [aria-current] svg {
+  color: var(--lime);
 }
 .orbit-main {
   padding: 10px var(--pad) calc(82px + env(safe-area-inset-bottom));
@@ -235,11 +234,9 @@
 .orbit-footer {
   font-size: 12px;
   color: var(--sub);
-  margin-top: 12px;
-  flex-wrap: wrap;
-  min-height: 44px;
+  margin-top: 20px;
+  text-align: center;
 }
-.orbit-footer button,
 .orbit-map button {
   min-height: 44px;
 }
@@ -285,6 +282,8 @@
   margin-top: 8px;
 }
 .orbit-action {
+  background: var(--lime);
+  color: #12141d;
   padding: 14px 28px;
   border-radius: 12px;
   margin: 24px auto 0;

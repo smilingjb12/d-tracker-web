@@ -1,13 +1,6 @@
 import { SignInButton } from "@clerk/clerk-react";
 import { useConvexAuth, usePaginatedQuery, useQuery } from "convex/react";
-import {
-  ChevronRight,
-  History,
-  House,
-  MapPin,
-  MessageCircle,
-  X,
-} from "lucide-react";
+import { History, House, MapPin, MessageCircle, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
@@ -141,15 +134,8 @@ function Tracker() {
         )}
         {stats && (
           <footer className="orbit-footer">
-            <span>
-              Updates every{" "}
-              {Math.max(1, Math.round(stats.updateIntervalInMinutes))} min
-            </span>
-            {person && (
-              <button onClick={showContact}>
-                Emergency contact <ChevronRight size={14} />
-              </button>
-            )}
+            Updates every{" "}
+            {Math.max(1, Math.round(stats.updateIntervalInMinutes))} min
           </footer>
         )}
       </main>
